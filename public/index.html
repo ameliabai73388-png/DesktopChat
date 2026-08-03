@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesktopChat - 实时通讯客户端</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <audio id="notification-sound" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA" preload="auto" style="display:none"></audio>
+</head>
+<body>
+  <!-- 登录页面 -->
+  <div id="login-page" class="page active">
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-logo">
+          <div class="logo-icon">💬</div>
+          <h1 class="login-title">DesktopChat</h1>
+          <p class="login-subtitle">桌面端实时通讯系统</p>
+        </div>
+        <div class="login-form">
+          <div class="input-group">
+            <label>你的昵称</label>
+            <input type="text" id="username-input" placeholder="输入你的昵称..." maxlength="20" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label>选择头像主题色</label>
+            <div class="avatar-selector" id="avatar-selector">
+              <div class="avatar-option selected" data-color="#6c5ce7" style="background: #6c5ce7"></div>
+              <div class="avatar-option" data-color="#00cec9" style="background: #00cec9"></div>
+              <div class="avatar-option" data-color="#e17055" style="background: #e17055"></div>
+              <div class="avatar-option" data-color="#fdcb6e" style="background: #fdcb6e"></div>
+              <div class="avatar-option" data-color="#e84393" style="background: #e84393"></div>
+              <div class="avatar-option" data-color="#00b894" style="background: #00b894"></div>
+              <div class="avatar-option" data-color="#0984e3" style="background: #0984e3"></div>
+              <div class="avatar-option" data-color="#d63031" style="background: #d63031"></div>
+            </div>
+          </div>
+          <button id="login-btn" class="btn btn-primary btn-lg">
+            <span>开始聊天</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="login-bg-effects">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 聊天主页面 -->
+  <div id="chat-page" class="page">
+    <div class="chat-container">
+      <!-- 侧边栏 -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo">
+            <span class="logo-emoji">💬</span>
+            <span class="logo-text">DesktopChat</span>
+          </div>
+          <button id="mobile-sidebar-close" class="btn-icon mobile-only">✕</button>
+        </div>
+        
+        <div class="sidebar-user">
+          <div class="user-avatar" id="my-avatar"></div>
+          <div class="user-info">
+            <span class="user-name" id="my-username"></span>
+            <span class="user-status">🟢 在线</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-header">
+            <h3 class="section-title">📢 频道</h3>
+            <button id="create-room-btn" class="btn-icon" title="创建频道">+</button>
+          </div>
+          <div id="channel-list" class="nav-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-header">
+            <h3 class="section-title">💬 私聊</h3>
+          </div>
+          <div id="dm-list" class="nav-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="connection-status" id="connection-status">
+            <span class="status-dot online"></span>
+            <span>已连接</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 聊天主区域 -->
+      <main id="chat-area" class="chat-area">
+        <div class="chat-header">
+          <button id="mobile-sidebar-toggle" class="btn-icon mobile-only">☰</button>
+          <div class="chat-header-info">
+            <h2 id="current-room-name">🏠 聊天大厅</h2>
+            <p id="current-room-desc">欢迎来到 DesktopChat！</p>
+          </div>
+          <button id="mobile-members-toggle" class="btn-icon mobile-only">👥</button>
+        </div>
+
+        <div id="message-list" class="chat-messages"></div>
+
+        <div id="typing-indicator" class="typing-indicator" style="display:none">
+          <div class="typing-dots">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+          <span class="typing-text"></span>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="input-container">
+            <button id="emoji-btn" class="btn-icon" title="表情">😊</button>
+            <button id="file-btn" class="btn-icon" title="发送文件">📎</button>
+            <input type="file" id="file-input" style="display:none" accept="image/*,.pdf,.doc,.docx,.txt,.zip">
+            <input type="text" id="message-input" placeholder="输入消息..." autocomplete="off">
+            <button id="send-btn" class="btn btn-primary btn-send" title="发送">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+              </svg>
+            </button>
+          </div>
+          <div id="emoji-picker" class="emoji-picker" style="display:none"></div>
+        </div>
+      </main>
+
+      <!-- 右侧在线成员面板 -->
+      <aside id="members-panel" class="members-panel">
+        <div class="members-header">
+          <h3>在线成员</h3>
+          <span id="online-count" class="member-count">0</span>
+        </div>
+        <div id="online-users" class="members-list"></div>
+      </aside>
+    </div>
+
+    <!-- 创建频道弹窗 -->
+    <div id="room-modal" class="modal-overlay" style="display:none">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>创建新频道</h3>
+          <button id="room-modal-close" class="btn-icon">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="input-group">
+            <label>频道名称</label>
+            <input type="text" id="room-name-input" placeholder="例如：技术讨论" maxlength="30">
+          </div>
+          <div class="input-group">
+            <label>频道描述</label>
+            <input type="text" id="room-desc-input" placeholder="频道的用途..." maxlength="100">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="room-modal-cancel" class="btn btn-secondary">取消</button>
+          <button id="room-modal-create" class="btn btn-primary">创建</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/emoji.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
