@@ -33,7 +33,6 @@ body, html {
   overflow: hidden;
 }
 
-/* 页面切换控制 */
 .page {
   display: none;
   width: 100vw;
@@ -44,9 +43,7 @@ body, html {
   display: flex;
 }
 
-/* -------------------------------------------------------------
- * 1. Login Page
- * ------------------------------------------------------------- */
+/* Auth Page */
 .login-container {
   position: relative;
   width: 100%;
@@ -55,6 +52,7 @@ body, html {
   align-items: center;
   justify-content: center;
   background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0f172a 100%);
+  padding: 1.5rem;
 }
 
 .login-card {
@@ -62,23 +60,25 @@ body, html {
   z-index: 10;
   width: 100%;
   max-width: 440px;
-  padding: 2.5rem;
+  padding: 2.25rem;
   background: var(--bg-card);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-light);
   border-radius: 24px;
   box-shadow: var(--shadow-lg);
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .login-logo {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .logo-icon {
-  font-size: 3.5rem;
-  margin-bottom: 0.5rem;
+  font-size: 3rem;
+  margin-bottom: 0.25rem;
   animation: pulse 2s infinite ease-in-out;
 }
 
@@ -88,7 +88,7 @@ body, html {
 }
 
 .login-title {
-  font-size: 2rem;
+  font-size: 1.8rem;
   font-weight: 700;
   background: var(--accent-gradient);
   -webkit-background-clip: text;
@@ -97,15 +97,45 @@ body, html {
 
 .login-subtitle {
   color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: 0.2rem;
+}
+
+/* Auth Tabs */
+.auth-tabs {
+  display: flex;
+  gap: 0.5rem;
+  background: rgba(15, 23, 42, 0.6);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 0.65rem;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-weight: 600;
   font-size: 0.9rem;
-  margin-top: 0.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-tab.active {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
 }
 
 .input-group label {
@@ -114,9 +144,10 @@ body, html {
   color: var(--text-muted);
 }
 
-.input-group input[type="text"] {
+.input-group input[type="text"],
+.input-group input[type="password"] {
   width: 100%;
-  padding: 0.85rem 1.25rem;
+  padding: 0.8rem 1.1rem;
   background: rgba(15, 23, 42, 0.6);
   border: 1px solid var(--border-color);
   border-radius: 12px;
@@ -126,7 +157,7 @@ body, html {
   transition: all 0.2s ease;
 }
 
-.input-group input[type="text"]:focus {
+.input-group input:focus {
   border-color: var(--accent-primary);
   box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.25);
 }
@@ -134,12 +165,12 @@ body, html {
 .avatar-selector {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin-top: 0.25rem;
 }
 
 .avatar-option {
-  height: 42px;
+  height: 38px;
   border-radius: 10px;
   cursor: pointer;
   border: 2px solid transparent;
@@ -152,7 +183,28 @@ body, html {
 
 .avatar-option.selected {
   border-color: #ffffff;
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.auth-alert {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  text-align: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.auth-alert.error {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.auth-alert.success {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
 }
 
 .btn {
@@ -181,8 +233,8 @@ body, html {
 
 .btn-lg {
   width: 100%;
-  padding: 1rem;
-  font-size: 1rem;
+  padding: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .login-bg-effects .bg-orb {
@@ -196,9 +248,7 @@ body, html {
 .bg-orb-2 { width: 350px; height: 350px; background: #e84393; bottom: 10%; right: 15%; }
 .bg-orb-3 { width: 200px; height: 200px; background: #00cec9; top: 40%; right: 30%; }
 
-/* -------------------------------------------------------------
- * 2. Chat Layout
- * ------------------------------------------------------------- */
+/* Chat Container */
 .chat-container {
   display: flex;
   width: 100vw;
@@ -241,6 +291,7 @@ body, html {
   padding: 1rem 1.25rem;
   background: rgba(255, 255, 255, 0.03);
   border-bottom: 1px solid var(--border-color);
+  position: relative;
 }
 
 .user-avatar {
@@ -253,21 +304,45 @@ body, html {
   font-weight: 700;
   color: #fff;
   font-size: 1.1rem;
+  flex-shrink: 0;
 }
 
 .user-info {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  overflow: hidden;
 }
 
 .user-name {
   font-weight: 600;
   font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .user-status {
   font-size: 0.75rem;
   color: #10b981;
+}
+
+.btn-logout {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-logout:hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: #fff;
 }
 
 .sidebar-section {
@@ -343,7 +418,7 @@ body, html {
   font-weight: 700;
 }
 
-/* Chat Main Area */
+/* Chat Main */
 .chat-area {
   flex: 1;
   display: flex;
@@ -471,7 +546,6 @@ body, html {
   cursor: pointer;
 }
 
-/* Chat Input Area */
 .chat-input-area {
   position: relative;
   padding: 1rem 1.5rem;
@@ -504,7 +578,6 @@ body, html {
   border-radius: 12px;
 }
 
-/* Typing Indicator */
 .typing-indicator {
   display: flex;
   align-items: center;
@@ -536,7 +609,6 @@ body, html {
   50% { transform: translateY(-4px); }
 }
 
-/* Members Panel */
 .members-panel {
   width: 240px;
   background: var(--bg-sidebar);
@@ -584,7 +656,6 @@ body, html {
   background: rgba(255, 255, 255, 0.05);
 }
 
-/* Modal */
 .modal-overlay {
   position: fixed;
   inset: 0;

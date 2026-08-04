@@ -3,7 +3,7 @@ window.ChatSocket = (function() {
   const handlers = {};
 
   function connect() {
-    socket = io();
+    socket = io('https://desktopchat-1pel.onrender.com');
 
     socket.on('connect', () => {
       if (handlers['connect']) handlers['connect']();
@@ -13,7 +13,13 @@ window.ChatSocket = (function() {
       if (handlers['disconnect']) handlers['disconnect']();
     });
 
-    ['user:joined', 'user:list', 'user:left', 'message:new', 'message:private:new', 'room:created', 'room:joined', 'typing:update', 'typing:stop'].forEach(evt => {
+    [
+      'auth:register:res', 'auth:login:res', 'auth:logout:res',
+      'user:joined', 'user:list', 'user:left',
+      'message:new', 'message:private:new',
+      'room:created', 'room:joined',
+      'typing:update', 'typing:stop'
+    ].forEach(evt => {
       socket.on(evt, (data) => {
         if (handlers[evt]) handlers[evt](data);
       });
@@ -24,8 +30,16 @@ window.ChatSocket = (function() {
     handlers[event] = callback;
   }
 
-  function join(username, avatar) {
-    if (socket) socket.emit('user:join', { username, avatar });
+  function register(username, password, avatar) {
+    if (socket) socket.emit('auth:register', { username, password, avatar });
+  }
+
+  function login(username, password) {
+    if (socket) socket.emit('auth:login', { username, password });
+  }
+
+  function logout() {
+    if (socket) socket.emit('auth:logout');
   }
 
   function sendMessage(roomId, content, type = 'text', fileName = null) {
@@ -52,5 +66,5 @@ window.ChatSocket = (function() {
     if (socket) socket.emit('typing:stop', target);
   }
 
-  return { connect, on, join, sendMessage, sendPrivate, createRoom, joinRoom, startTyping, stopTyping };
+  return { connect, on, register, login, logout, sendMessage, sendPrivate, createRoom, joinRoom, startTyping, stopTyping };
 })();

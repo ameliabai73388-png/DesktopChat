@@ -11,22 +11,56 @@
   <audio id="notification-sound" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA" preload="auto" style="display:none"></audio>
 </head>
 <body>
-  <!-- 登录页面 -->
+  <!-- 登录/注册页面 -->
   <div id="login-page" class="page active">
     <div class="login-container">
       <div class="login-card">
         <div class="login-logo">
           <div class="logo-icon">💬</div>
           <h1 class="login-title">DesktopChat</h1>
-          <p class="login-subtitle">桌面端实时通讯系统</p>
+          <p class="login-subtitle">实时通讯系统 - 账号认证</p>
         </div>
-        <div class="login-form">
+
+        <!-- 切换选项卡 (登录 / 注册) -->
+        <div class="auth-tabs">
+          <button id="tab-login-btn" class="auth-tab active">账号登录</button>
+          <button id="tab-register-btn" class="auth-tab">注册新账号</button>
+        </div>
+
+        <!-- 登录表单 -->
+        <form id="login-form" class="login-form">
           <div class="input-group">
-            <label>你的昵称</label>
-            <input type="text" id="username-input" placeholder="输入你的昵称..." maxlength="20" autocomplete="off">
+            <label>账号 / 昵称</label>
+            <input type="text" id="login-username" placeholder="输入你的账号..." maxlength="20" autocomplete="off" required>
           </div>
           <div class="input-group">
-            <label>选择头像主题色</label>
+            <label>密码</label>
+            <input type="password" id="login-password" placeholder="输入密码..." maxlength="30" autocomplete="current-password" required>
+          </div>
+          <button type="submit" id="login-btn" class="btn btn-primary btn-lg">
+            <span>立即登录</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form id="register-form" class="login-form" style="display:none">
+          <div class="input-group">
+            <label>新账号昵称</label>
+            <input type="text" id="reg-username" placeholder="设置账号名称(2-20位)..." maxlength="20" autocomplete="off" required>
+          </div>
+          <div class="input-group">
+            <label>密码</label>
+            <input type="password" id="reg-password" placeholder="设置登录密码..." maxlength="30" autocomplete="new-password" required>
+          </div>
+          <div class="input-group">
+            <label>确认密码</label>
+            <input type="password" id="reg-confirm-password" placeholder="再次输入密码..." maxlength="30" autocomplete="new-password" required>
+          </div>
+          <div class="input-group">
+            <label>选择专属头像主题色</label>
             <div class="avatar-selector" id="avatar-selector">
               <div class="avatar-option selected" data-color="#6c5ce7" style="background: #6c5ce7"></div>
               <div class="avatar-option" data-color="#00cec9" style="background: #00cec9"></div>
@@ -38,14 +72,14 @@
               <div class="avatar-option" data-color="#d63031" style="background: #d63031"></div>
             </div>
           </div>
-          <button id="login-btn" class="btn btn-primary btn-lg">
-            <span>开始聊天</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
+          <button type="submit" id="register-btn" class="btn btn-primary btn-lg">
+            <span>确认注册</span>
           </button>
-        </div>
+        </form>
+
+        <div id="auth-alert" class="auth-alert" style="display:none"></div>
       </div>
+
       <div class="login-bg-effects">
         <div class="bg-orb bg-orb-1"></div>
         <div class="bg-orb bg-orb-2"></div>
@@ -73,6 +107,7 @@
             <span class="user-name" id="my-username"></span>
             <span class="user-status">🟢 在线</span>
           </div>
+          <button id="logout-btn" class="btn-logout" title="注销 / 退出登录">注销</button>
         </div>
 
         <div class="sidebar-section">

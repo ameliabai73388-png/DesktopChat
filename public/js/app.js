@@ -12,13 +12,55 @@ window.App = (function() {
 
   function init() {
     UI.init();
-    bindLoginEvents();
+    bindAuthEvents();
     bindChatEvents();
     bindModalEvents();
     bindMobileEvents();
+
+    // 自动建立 Socket 连接
+    ChatSocket.connect();
+    setupSocketHandlers();
   }
 
-  function bindLoginEvents() {
+  function showAlert(msg, type = 'error') {
+    const alertEl = document.getElementById('auth-alert');
+    if (!alertEl) return;
+    alertEl.textContent = msg;
+    alertEl.className = `auth-alert ${type}`;
+    alertEl.style.display = 'block';
+  }
+
+  function hideAlert() {
+    const alertEl = document.getElementById('auth-alert');
+    if (alertEl) alertEl.style.display = 'none';
+  }
+
+  function bindAuthEvents() {
+    // 选项卡切换 (登录 / 注册)
+    const tabLoginBtn = document.getElementById('tab-login-btn');
+    const tabRegBtn = document.getElementById('tab-register-btn');
+    const loginForm = document.getElementById('login-form');
+    const regForm = document.getElementById('register-form');
+
+    if (tabLoginBtn && tabRegBtn) {
+      tabLoginBtn.addEventListener('click', () => {
+        tabLoginBtn.classList.add('active');
+        tabRegBtn.classList.remove('active');
+        if (loginForm) loginForm.style.display = 'block';
+        if (regForm) regForm.style.display = 'none';
+        hideAlert();
+      });
+
+      tabRegBtn.addEventListener('click', () => {
+        tabRegBtn.classList.add('active');
+        tabLoginBtn.classList.remove('active');
+        if (regForm) regForm.style.display = 'block';
+        if (loginForm) loginForm.style.display = 'none';
+        hideAlert();
+      });
+    }
+
+    // 头像选择
     const avatarSelector = document.getElementById('avatar-selector');
     if (avatarSelector) {
       avatarSelector.addEventListener('click', (e) => {
@@ -30,72 +72,138 @@ window.App = (function() {
       });
     }
 
-    const loginBtn = document.getElementById('login-btn');
-    if (loginBtn) loginBtn.addEventListener('click', handleLogin);
-    
-    const usernameInput = document.getElementById('username-input');
-    if (usernameInput) {
-      usernameInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') handleLogin();
+    // 提交登录
+    if (loginForm) {
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        if (!username || !password) {
+          return showAlert('请输入账号和密码', 'error');
+        }
+        hideAlert();
+        ChatSocket.login(username, password);
+      });
+    }
+
+    // 提交注册
+    if (regForm) {
+      regForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const confirmPassword = document.getElementById('reg-confirm-password').value;
+        
+        if (!username || !password) {
+          return showAlert('请完整填写注册信息', 'error');
+        }
+        if (password !== confirmPassword) {
+          return showAlert('两次输入的密码不一致，请重新输入', 'error');
+        }
+
+        const selectedAvatar = document.querySelector('.avatar-option.selected');
+        const avatar = selectedAvatar ? selectedAvatar.dataset.color : '#6c5ce7';
+
+        hideAlert();
+        ChatSocket.register(username, password, avatar);
+      });
+    }
+
+    // 注销 / 退出登录按钮
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        if (confirm('确定要注销并退出当前账号吗？')) {
+          ChatSocket.logout();
+        }
       });
     }
   }
 
-  function handleLogin() {
-    const usernameInput = document.getElementById('username-input');
-    const username = usernameInput ? usernameInput.value.trim() : '';
-    if (!username) {
-      alert('请输入昵称');
-      if (usernameInput) usernameInput.focus();
-      return;
-    }
-    const selectedAvatar = document.querySelector('.avatar-option.selected');
-    const avatar = selectedAvatar ? selectedAvatar.dataset.color : '#6c5ce7';
-
-    ChatSocket.connect();
-    setupSocketHandlers();
-    ChatSocket.join(username, avatar);
-  }
-
   function setupSocketHandlers() {
-    ChatSocket.on('user:joined', (data) => {
-      state.user = data.user;
-      state.rooms = data.rooms;
-      
-      const myUsername = document.getElementById('my-username');
-      if (myUsername) myUsername.textContent = state.user.username;
-      
-      const myAvatar = document.getElementById('my-avatar');
-      if (myAvatar) {
-        myAvatar.style.background = state.user.avatar;
-        myAvatar.textContent = state.user.username[0].toUpperCase();
+    // 注册回调响应
+    ChatSocket.on('auth:register:res', (res) => {
+      if (res.success) {
+        showAlert(res.message, 'success');
+        // 自动填入登录账号并切换到登录面板
+        const loginUsernameInput = document.getElementById('login-username');
+        const regUsernameInput = document.getElementById('reg-username');
+        if (loginUsernameInput && regUsernameInput) {
+          loginUsernameInput.value = regUsernameInput.value;
+        }
+        setTimeout(() => {
+          const tabLoginBtn = document.getElementById('tab-login-btn');
+          if (tabLoginBtn) tabLoginBtn.click();
+        }, 1200);
+      } else {
+        showAlert(res.message, 'error');
       }
-      
-      UI.showPage('chat-page');
-      UI.renderChannelList(state.rooms, state.currentRoom);
-      UI.renderMessages(data.messages, state.user.id);
-      UI.updateChatHeader('🏠 聊天大厅', '欢迎来到 DesktopChat！');
+    });
+
+    // 登录回调响应
+    ChatSocket.on('auth:login:res', (res) => {
+      if (res.success) {
+        state.user = res.user;
+        state.rooms = res.rooms;
+
+        const myUsername = document.getElementById('my-username');
+        if (myUsername) myUsername.textContent = state.user.username;
+
+        const myAvatar = document.getElementById('my-avatar');
+        if (myAvatar) {
+          myAvatar.style.background = state.user.avatar;
+          myAvatar.textContent = state.user.username[0].toUpperCase();
+        }
+
+        UI.showPage('chat-page');
+        UI.renderChannelList(state.rooms, state.currentRoom);
+        UI.renderMessages(res.messages, state.user.id);
+        UI.updateChatHeader('🏠 聊天大厅', '欢迎来到 DesktopChat！');
+      } else {
+        showAlert(res.message, 'error');
+      }
+    });
+
+    // 注销回调响应
+    ChatSocket.on('auth:logout:res', (res) => {
+      if (res.success) {
+        state.user = null;
+        state.currentRoom = 'lobby';
+        state.currentDM = null;
+        state.dmConversations = {};
+        
+        // 清空密码输入框并返回登录页面
+        const loginPasswordInput = document.getElementById('login-password');
+        if (loginPasswordInput) loginPasswordInput.value = '';
+
+        UI.showPage('login-page');
+        showAlert('已成功注销退出', 'success');
+      }
     });
 
     ChatSocket.on('user:list', (users) => {
       state.users = users;
-      UI.renderUserList(users, state.user.id);
-      updateDMList();
+      if (state.user) {
+        UI.renderUserList(users, state.user.id);
+        updateDMList();
+      }
     });
 
     ChatSocket.on('message:new', (message) => {
       if (state.currentRoom && message.roomId === state.currentRoom) {
-        UI.renderMessage(message, state.user.id);
+        UI.renderMessage(message, state.user ? state.user.id : null);
       } else if (message.roomId) {
         state.unreadRooms[message.roomId] = (state.unreadRooms[message.roomId] || 0) + 1;
         updateUnreadBadges();
       }
-      if (message.from !== 'system' && message.from.id !== state.user.id) {
+      if (state.user && message.from !== 'system' && message.from.id !== state.user.id) {
         UI.playSound();
       }
     });
 
     ChatSocket.on('message:private:new', (message) => {
+      if (!state.user) return;
       const partnerId = message.from.id === state.user.id ? message.to : message.from.id;
       const partnerUser = state.users.find(u => u.id === partnerId);
       
@@ -130,7 +238,7 @@ window.App = (function() {
       state.currentRoom = data.roomId;
       state.currentDM = null;
       state.unreadRooms[data.roomId] = 0;
-      UI.renderMessages(data.messages, state.user.id);
+      UI.renderMessages(data.messages, state.user ? state.user.id : null);
       UI.setActiveChannel(data.roomId);
       updateUnreadBadges();
       const room = state.rooms.find(r => r.id === data.roomId);
@@ -257,7 +365,7 @@ window.App = (function() {
   }
 
   function openDM(userId) {
-    if (userId === state.user.id) return;
+    if (!state.user || userId === state.user.id) return;
     const user = state.users.find(u => u.id === userId);
     if (!user) return;
 
